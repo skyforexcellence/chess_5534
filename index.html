@@ -13,18 +13,16 @@ h1{margin:0;font-size:22px;letter-spacing:1px}
 h1 .gold{color:var(--gold)}
 .sub{color:var(--muted);font-size:13px;margin-top:4px}
 main{max-width:560px;margin:0 auto;padding:8px 12px 28px}
-.bar{display:flex;align-items:center;justify-content:space-between;margin:8px 2px}
+.bar{display:flex;align-items:center;justify-content:space-between;margin:8px 2px;gap:8px}
 .bar .no{font-size:18px;font-weight:700}
 .bar .no span{color:var(--gold)}
-.bar .prog{color:var(--muted);font-size:13px}
+.bar .prog{color:var(--muted);font-size:13px;text-align:right}
 #board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;aspect-ratio:1;border:3px solid var(--gold2);border-radius:6px;overflow:hidden;touch-action:manipulation;user-select:none}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,9.5vw,52px);line-height:1;cursor:pointer;aspect-ratio:1;min-width:0;min-height:0;overflow:hidden}
 .sq.light{background:#f0d9b5}.sq.dark{background:#b58863}
 .sq .pc{pointer-events:none;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif}
-.sq .pc.w{color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sq .pc.w{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .sq .pc.b{color:#111111;text-shadow:0 0 2px rgba(255,255,255,.35),0 2px 3px rgba(0,0,0,.4)}
-.sq .w{color:#fff;text-shadow:0 0 2px #000,0 2px 2px rgba(0,0,0,.55)}
-.sq .b{color:#111;text-shadow:0 1px 1px rgba(255,255,255,.35)}
 .sq.sel{box-shadow:inset 0 0 0 4px var(--gold)}
 .sq.hintFrom{box-shadow:inset 0 0 0 4px #2ecc71}
 .sq.last{box-shadow:inset 0 0 0 4px rgba(255,205,5,.75)}
@@ -35,33 +33,44 @@ main{max-width:560px;margin:0 auto;padding:8px 12px 28px}
 .sq.light .coord{color:#b58863}.sq.dark .coord{color:#f0d9b5}
 #msg{min-height:30px;text-align:center;font-size:17px;font-weight:700;margin:12px 0 4px}
 #msg.ok{color:#2ecc71}#msg.bad{color:#ff6b6b}#msg.info{color:var(--gold)}
+#moves{text-align:center;color:var(--muted);font-size:14px;min-height:20px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
 button{background:var(--navy2);color:var(--ink);border:1px solid #2c4a73;border-radius:10px;padding:10px 16px;font-size:15px;cursor:pointer;font-family:inherit}
 button:active{background:#1d3a5f}
 button.primary{background:var(--gold);color:#0b182a;border-color:var(--gold);font-weight:700}
 #list{display:none;margin-top:14px}
 #list.open{display:block}
-#grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
-#grid button{padding:8px 0;font-size:13px;border-radius:8px}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-height:46vh;overflow:auto}
+#grid button{padding:8px 0;font-size:12px;border-radius:8px}
 #grid button.solved{background:#14532d;border-color:#2ecc71}
 #grid button.cur{outline:2px solid var(--gold)}
+#catalog h2{font-size:17px;color:var(--gold);margin:18px 2px 8px}
+.chap{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;padding:13px 14px}
+.chap .t{font-size:15px;font-weight:700}
+.chap .r{color:var(--muted);font-size:12px;margin-top:2px}
+.chap .p{color:var(--gold);font-size:13px;white-space:nowrap}
+.chap.sub{margin-left:14px;width:calc(100% - 14px)}
 #promo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:9}
 #promo.open{display:flex}
 #promo .box{background:var(--navy2);border:1px solid var(--gold2);border-radius:14px;padding:16px;text-align:center}
 #promo .opts{display:flex;gap:10px;margin-top:10px}
 #promo button{font-size:40px;padding:6px 14px;color:#fff;text-shadow:0 0 2px #000}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 22px}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <header>
 <h1>卓星棋院 <span class="gold">· Chess 5334</span></h1>
-<div class="sub">白先，一步將死</div>
+<div class="sub" id="subtitle">目錄</div>
 </header>
 <main>
+<section id="catalog"></section>
+<section id="play" class="hidden">
 <div class="bar"><div class="no">第 <span id="pno">1</span> 題</div><div class="prog" id="prog"></div></div>
 <div id="board"></div>
-<div id="msg" class="info">白棋行，一步將死黑王</div>
+<div id="msg" class="info"></div>
+<div id="moves"></div>
 <div class="btns">
 <button id="prev">◀ 上一題</button>
 <button id="next" class="primary">下一題 ▶</button>
@@ -70,91 +79,177 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 22px}
 <button id="retry">重試</button>
 </div>
 <div class="btns">
+<button id="catalogBtn">目錄</button>
 <button id="listBtn">題目列表</button>
 <button id="flip">翻轉棋盤</button>
 <button id="sound">聲音：開</button>
 </div>
 <div id="list"><div id="grid"></div></div>
+</section>
 </main>
 <footer>題目出自 László Polgár《Chess: 5334 Problems, Combinations, and Games》</footer>
 <div id="promo"><div class="box"><div>升變做邊隻棋？</div><div class="opts" id="promoOpts"></div></div></div>
+<script src="data/chapters.js"></script>
 <script>
-const PROBLEMS=[{"n": 1, "fen": "3q1rk1/5pbp/5Qp1/8/8/2B5/5PPP/6K1", "san": "Qxg7#", "uci": "f6g7"}, {"n": 2, "fen": "2r2rk1/2q2p1p/6pQ/4P1N1/8/8/1PP5/2KR4", "san": "Qxh7#", "uci": "h6h7"}, {"n": 3, "fen": "r2q1rk1/pp1p1p1p/5PpQ/8/4N3/8/PP3PPP/R5K1", "san": "Qg7#", "uci": "h6g7"}, {"n": 4, "fen": "6r1/7k/2p1pPp1/3p4/8/1R6/5PPP/5K2", "san": "Rh3#", "uci": "b3h3"}, {"n": 5, "fen": "1r4k1/1q3p2/5Bp1/8/8/8/PP6/1K5R", "san": "Rh8#", "uci": "h1h8"}, {"n": 6, "fen": "r4rk1/5p1p/8/8/8/8/1BP5/2KR4", "san": "Rg1#", "uci": "d1g1"}, {"n": 7, "fen": "4r2k/4r1p1/6p1/8/2B5/8/1PP5/2KR4", "san": "Rh1#", "uci": "d1h1"}, {"n": 8, "fen": "8/2r1N1pk/8/8/8/2q2p2/2P5/2KR4", "san": "Rh1#", "uci": "d1h1"}, {"n": 9, "fen": "r7/4KNkp/8/8/b7/8/8/1R6", "san": "Rg1#", "uci": "b1g1"}, {"n": 10, "fen": "2kr4/3n4/2p5/8/5B2/8/6PP/5B1K", "san": "Ba6#", "uci": "f1a6"}, {"n": 11, "fen": "r1b1kb1r/5ppp/8/6B1/8/8/5PPP/3R3K", "san": "Rd8#", "uci": "d1d8"}, {"n": 12, "fen": "r4rk1/p6p/1n6/6N1/3B4/3B4/6PP/7K", "san": "Bxh7#", "uci": "d3h7"}, {"n": 13, "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR", "san": "Qxf7#", "uci": "f3f7"}, {"n": 14, "fen": "rnbqkbnr/ppppp2p/5p2/6p1/3PP3/8/PPP2PPP/RNBQKBNR", "san": "Qh5#", "uci": "d1h5"}, {"n": 15, "fen": "6k1/5ppp/r1p5/3b4/8/1pB5/1Pr2PPP/3RR1K1", "san": "Re8#", "uci": "e1e8"}, {"n": 16, "fen": "rnbq1rk1/ppp1nppp/3bp3/3p3Q/3P4/3BPN2/PPP2PPP/RNB1K2R", "san": "Qxh7#", "uci": "h5h7"}, {"n": 17, "fen": "6k1/p1p2rpp/1q6/2p5/4P3/PQ6/1P4PP/3R3K", "san": "Rd8#", "uci": "d1d8"}, {"n": 18, "fen": "rnb4k/p5pp/8/4N3/8/1B6/PPP5/2K4R", "san": "Ng6#", "uci": "e5g6"}, {"n": 19, "fen": "6r1/2Q2P2/5k2/5P2/5K2/8/8/8", "san": "fxg8=N#", "uci": "f7g8n"}, {"n": 20, "fen": "8/3pkP2/4p3/8/8/3K4/8/5R2", "san": "f8=Q#", "uci": "f7f8q"}, {"n": 21, "fen": "3Nnr2/R2PkP2/4p3/8/8/4K3/8/3R4", "san": "dxe8=N#", "uci": "d7e8n"}, {"n": 22, "fen": "2kr4/3p4/8/4B3/8/3B4/3K4/8", "san": "Ba6#", "uci": "d3a6"}, {"n": 23, "fen": "2kr4/8/8/8/Q7/6B1/6K1/8", "san": "Qc6#", "uci": "a4c6"}, {"n": 24, "fen": "3r4/1pk5/3pP3/2N5/8/8/2R5/7K", "san": "Nd7#", "uci": "c5d7"}, {"n": 25, "fen": "8/8/3Rp3/1P2k3/3Np3/2B5/8/5RK1", "san": "Nf5#", "uci": "d4f5"}, {"n": 26, "fen": "5rk1/8/6P1/8/7Q/8/6K1/8", "san": "Qh7#", "uci": "h4h7"}, {"n": 27, "fen": "8/5B2/4p3/4kp2/3Np3/8/4P3/Q2R2K1", "san": "Nxe6#", "uci": "d4e6"}, {"n": 28, "fen": "7k/8/8/5BN1/8/8/8/6RK", "san": "Nf7#", "uci": "g5f7"}, {"n": 29, "fen": "4kq2/3p4/4B1P1/B7/8/8/8/4R2K", "san": "Bf7#", "uci": "e6f7"}, {"n": 30, "fen": "5rk1/8/7P/6N1/8/8/1B6/2K5", "san": "h7#", "uci": "h6h7"}, {"n": 31, "fen": "5nk1/6b1/8/8/8/2Q5/7K/6R1", "san": "Qxg7#", "uci": "c3g7"}, {"n": 32, "fen": "3bk3/R3p3/3P4/8/8/8/8/4KR2", "san": "d7#", "uci": "d6d7"}, {"n": 33, "fen": "k1r5/8/P7/8/1Q6/8/8/6K1", "san": "Qb7#", "uci": "b4b7"}, {"n": 34, "fen": "2kr4/2p3R1/3P4/8/8/8/8/1R4K1", "san": "Rxc7#", "uci": "g7c7"}, {"n": 35, "fen": "6rk/7p/8/5B2/8/8/8/K6R", "san": "Rxh7#", "uci": "h1h7"}, {"n": 36, "fen": "6rk/6n1/5R2/8/8/8/8/6K1", "san": "Rh6#", "uci": "f6h6"}, {"n": 37, "fen": "1rkr2R1/1pnb4/8/8/3Q4/8/8/3R2K1", "san": "Qxd7#", "uci": "d4d7"}, {"n": 38, "fen": "3qkn2/1R6/4N3/8/8/8/8/5K2", "san": "Ng7#", "uci": "e6g7"}, {"n": 39, "fen": "4b3/3k4/4q3/B7/5Q2/8/8/6K1", "san": "Qc7#", "uci": "f4c7"}, {"n": 40, "fen": "5k2/4np2/5N2/2B5/8/8/8/6RK", "san": "Rg8#", "uci": "g1g8"}, {"n": 41, "fen": "6nk/2R5/8/6N1/8/8/8/7K", "san": "Rh7#", "uci": "c7h7"}, {"n": 42, "fen": "4k3/3nn3/4N3/1N6/3K4/8/8/8", "san": "Nd6#", "uci": "b5d6"}, {"n": 43, "fen": "8/8/8/6R1/4k3/2KN1r2/8/8", "san": "Re5#", "uci": "g5e5"}, {"n": 44, "fen": "8/8/8/7R/3k4/1KR5/5P2/6B1", "san": "f3#", "uci": "f2f3"}, {"n": 45, "fen": "8/8/8/8/3kr3/1K6/3P3Q/8", "san": "Qd6#", "uci": "h2d6"}, {"n": 46, "fen": "8/8/5R2/1K1k4/8/5P2/6B1/6B1", "san": "f4#", "uci": "f3f4"}, {"n": 47, "fen": "8/6Q1/8/8/3Pk3/5q2/3K4/8", "san": "Qe5#", "uci": "g7e5"}, {"n": 48, "fen": "8/5P2/5k2/5B2/5K2/8/8/8", "san": "f8=Q#", "uci": "f7f8q"}, {"n": 49, "fen": "4Q3/8/8/5N1N/6k1/8/6P1/6K1", "san": "Qg6#", "uci": "e8g6"}, {"n": 50, "fen": "8/8/8/1k6/b7/1N1P4/8/5K1Q", "san": "Qb7#", "uci": "h1b7"}, {"n": 51, "fen": "8/8/2Q3N1/5p1p/6k1/8/8/6K1", "san": "Qg2#", "uci": "c6g2"}, {"n": 52, "fen": "8/8/R7/3k4/3PN3/2K5/8/8", "san": "Nf6#", "uci": "e4f6"}, {"n": 53, "fen": "5n2/2PPk1PR/8/4K3/8/8/8/8", "san": "g8=N#", "uci": "g7g8n"}, {"n": 54, "fen": "5r2/6k1/5r2/8/7Q/8/2B5/6K1", "san": "Qh7#", "uci": "h4h7"}, {"n": 55, "fen": "4k3/4P3/3PK3/8/8/8/8/8", "san": "d7#", "uci": "d6d7"}, {"n": 56, "fen": "kn6/n7/1PP5/8/8/8/8/7K", "san": "b7#", "uci": "b6b7"}, {"n": 57, "fen": "4K3/4B3/4k3/8/8/8/8/1Q6", "san": "Qe4#", "uci": "b1e4"}, {"n": 58, "fen": "8/8/6k1/6B1/8/6N1/Q7/7K", "san": "Qg8#", "uci": "a2g8"}, {"n": 59, "fen": "8/8/8/8/8/4k3/4P3/Q3K3", "san": "Qe5#", "uci": "a1e5"}, {"n": 60, "fen": "8/8/8/8/6k1/5N1N/6P1/1Q4K1", "san": "Qg6#", "uci": "b1g6"}, {"n": 61, "fen": "k1K1N3/8/8/8/8/8/8/6B1", "san": "Nc7#", "uci": "e8c7"}, {"n": 62, "fen": "k7/8/P1N5/8/N7/8/8/5K2", "san": "Nb6#", "uci": "a4b6"}, {"n": 63, "fen": "1k6/1Pp5/P7/8/3N4/8/8/5K2", "san": "Nc6#", "uci": "d4c6"}, {"n": 64, "fen": "k2N4/8/1PN5/8/8/8/8/7K", "san": "b7#", "uci": "b6b7"}, {"n": 65, "fen": "k7/1p6/2N5/8/2N5/8/8/7K", "san": "Nb6#", "uci": "c4b6"}, {"n": 66, "fen": "kr6/pp6/8/3N4/8/8/8/7K", "san": "Nc7#", "uci": "d5c7"}, {"n": 67, "fen": "7k/1K5B/8/8/8/8/1R6/B7", "san": "Rh2#", "uci": "b2h2"}, {"n": 68, "fen": "7k/8/5KB1/8/8/8/8/B7", "san": "Kf7#", "uci": "f6f7"}, {"n": 69, "fen": "8/6K1/8/7k/8/5RB1/8/3B4", "san": "Rf5#", "uci": "f3f5"}, {"n": 70, "fen": "k7/3N4/8/1N6/8/8/8/3B3K", "san": "Bf3#", "uci": "d1f3"}, {"n": 71, "fen": "3BB3/5N1K/8/7k/8/8/8/8", "san": "Ne5#", "uci": "f7e5"}, {"n": 72, "fen": "2K5/k1N5/8/8/8/8/8/B7", "san": "Bd4#", "uci": "a1d4"}, {"n": 73, "fen": "1k6/7R/KN6/8/8/8/8/8", "san": "Rb7#", "uci": "h7b7"}, {"n": 74, "fen": "7k/R7/5N2/8/8/8/8/7K", "san": "Rh7#", "uci": "a7h7"}, {"n": 75, "fen": "7k/8/5N2/8/8/8/8/6RK", "san": "Rg8#", "uci": "g1g8"}, {"n": 76, "fen": "8/8/R7/3N4/3rk3/4N3/4P3/K7", "san": "Re6#", "uci": "a6e6"}, {"n": 77, "fen": "8/3Np2R/4k3/2R2N2/8/8/8/K7", "san": "Rxe7#", "uci": "h7e7"}, {"n": 78, "fen": "8/3N4/7R/8/2pkp3/8/3P4/7K", "san": "Rd6#", "uci": "h6d6"}, {"n": 79, "fen": "8/8/8/8/2R5/3k3B/8/2B4K", "san": "Bf1#", "uci": "h3f1"}, {"n": 80, "fen": "2R5/3k4/5P2/4P2K/8/8/8/1B6", "san": "Bf5#", "uci": "b1f5"}, {"n": 81, "fen": "8/8/8/8/2R5/3kb2B/3p4/7K", "san": "Bf1#", "uci": "h3f1"}, {"n": 82, "fen": "8/8/1kP5/R2P4/7B/8/8/7K", "san": "Bd8#", "uci": "h4d8"}, {"n": 83, "fen": "8/6p1/5pk1/7R/B7/8/8/7K", "san": "Be8#", "uci": "a4e8"}, {"n": 84, "fen": "3k4/8/8/3NN3/8/8/8/R6K", "san": "Ra8#", "uci": "a1a8"}, {"n": 85, "fen": "7R/5p2/6k1/5p2/8/8/8/1KQ5", "san": "Qh6#", "uci": "c1h6"}, {"n": 86, "fen": "8/4p3/3pk3/6K1/8/8/8/1Q6", "san": "Qf5#", "uci": "b1f5"}, {"n": 87, "fen": "8/8/5k2/4p1p1/8/1Q6/B7/6K1", "san": "Qf7#", "uci": "b3f7"}, {"n": 88, "fen": "8/8/8/8/4k3/4P3/Q3P3/7K", "san": "Qe6#", "uci": "a2e6"}, {"n": 89, "fen": "6k1/R7/8/8/8/8/8/1R4K1", "san": "Rb8#", "uci": "b1b8"}, {"n": 90, "fen": "3k4/8/3BB3/8/8/8/8/R6K", "san": "Ra8#", "uci": "a1a8"}, {"n": 91, "fen": "8/8/8/8/4k3/3N4/2N3K1/3Q4", "san": "Qf3#", "uci": "d1f3"}, {"n": 92, "fen": "8/3N4/8/1N6/4k3/8/6K1/3Q4", "san": "Qf3#", "uci": "d1f3"}, {"n": 93, "fen": "R7/4k3/8/4P3/Q7/8/8/4K3", "san": "Qe8#", "uci": "a4e8"}, {"n": 94, "fen": "7R/4k3/8/2P3P1/Q7/8/8/4K3", "san": "Qe8#", "uci": "a4e8"}, {"n": 95, "fen": "8/8/2Pk4/1P3K2/8/8/8/Q7", "san": "Qe5#", "uci": "a1e5"}, {"n": 96, "fen": "8/5p1p/6k1/Q7/7P/8/8/6K1", "san": "Qg5#", "uci": "a5g5"}, {"n": 97, "fen": "5Q2/8/8/8/6p1/8/2NNk3/2K5", "san": "Qf1#", "uci": "f8f1"}, {"n": 98, "fen": "1Q6/8/2K5/3N4/4k3/5N2/6P1/8", "san": "Qb1#", "uci": "b8b1"}, {"n": 99, "fen": "K7/8/6N1/5n2/4k3/3n4/2N5/Q7", "san": "Qh1#", "uci": "a1h1"}, {"n": 100, "fen": "8/8/8/8/8/3NkN2/Q7/4K3", "san": "Qe2#", "uci": "a2e2"}];
 const GLYPH={K:'♚︎',Q:'♛︎',R:'♜︎',B:'♝︎',N:'♞︎',P:'♟︎'};
 const GLYPH_W={K:'♚︎',Q:'♛︎',R:'♜︎',B:'♝︎',N:'♞︎',P:'♟︎'};
 const NAME={K:'王',Q:'后',R:'車',B:'象',N:'馬',P:'兵'};
-let cur=0, flipped=false, soundOn=true, selected=null, solvedMove=null, pendingPromo=null;
-let store={solved:{},cur:0,flipped:false,sound:true};
-try{const s=localStorage.getItem('chess5334'); if(s) store=Object.assign(store,JSON.parse(s));}catch(e){}
-cur=Math.min(store.cur||0,PROBLEMS.length-1); flipped=!!store.flipped; soundOn=store.sound!==false;
-function save(){store.cur=cur;store.flipped=flipped;store.sound=soundOn;try{localStorage.setItem('chess5334',JSON.stringify(store));}catch(e){}}
-// board: array 64, index 0=a8 ... 63=h1 ; piece char or null
-function parseFEN(fen){const b=new Array(64).fill(null);const rows=fen.split('/');for(let r=0;r<8;r++){let f=0;for(const ch of rows[r]){if(/\d/.test(ch))f+=+ch;else{b[r*8+f]=ch;f++;}}}return b;}
-let board=parseFEN(PROBLEMS[cur].fen);
+const GOAL={mate1:'一步將死',mate2:'兩步將死',mate3:'三步將死',win:'行棋取勝',draw:'行棋和棋',miniature:'迷你對局組合'};
+let store={solved:{},cur:1,flipped:false,sound:true};
+try{const s=localStorage.getItem('chess5334');if(s)store=Object.assign(store,JSON.parse(s));}catch(e){}
+let flipped=!!store.flipped, soundOn=store.sound!==false;
+let problems={}, loadedFiles={}, curN=store.cur||1, prob=null, board=null, turnWhite=true;
+let selected=null, hintSq=null, lastMove=null, step=0, finished=false, pendingPromo=null, replaying=false;
+let castleRights='KQkq', epSquare=null;
+function save(){store.cur=curN;store.flipped=flipped;store.sound=soundOn;try{localStorage.setItem('chess5334',JSON.stringify(store));}catch(e){}}
+const $=id=>document.getElementById(id);
 const isW=p=>p&&p===p.toUpperCase(), isB=p=>p&&p===p.toLowerCase();
-const fileOf=i=>i%8, rankOf=i=>8-Math.floor(i/8); // rank 8..1
+const fileOf=i=>i%8, rankOf=i=>8-Math.floor(i/8);
 const sqName=i=>'abcdefgh'[fileOf(i)]+rankOf(i);
-function pseudoMoves(b,i){
-  const p=b[i]; if(!p)return[]; const white=isW(p), t=p.toUpperCase(), f=fileOf(i), r=Math.floor(i/8);
-  const moves=[]; const inside=(nf,nr)=>nf>=0&&nf<8&&nr>=0&&nr<8;
-  const add=(nf,nr,promo)=>{if(!inside(nf,nr))return false;const j=nr*8+nf;const q=b[j];
+const sqIdx=s=>(8-(+s[1]))*8+'abcdefgh'.indexOf(s[0]);
+function parseFEN(fen){const b=new Array(64).fill(null);fen.split('/').forEach((row,r)=>{let f=0;for(const ch of row){if(/\d/.test(ch))f+=+ch;else{b[r*8+f]=ch;f++;}}});return b;}
+function pseudoMoves(b,i,ep){
+  const p=b[i];if(!p)return[];const white=isW(p),t=p.toUpperCase(),f=fileOf(i),r=Math.floor(i/8);
+  const moves=[];const inside=(nf,nr)=>nf>=0&&nf<8&&nr>=0&&nr<8;
+  const add=(nf,nr,promo)=>{if(!inside(nf,nr))return false;const j=nr*8+nf,q=b[j];
     if(q&&(white?isW(q):isB(q)))return false;
     if(promo){for(const pr of['Q','R','B','N'])moves.push({from:i,to:j,promo:white?pr:pr.toLowerCase()});}
-    else moves.push({from:i,to:j});
-    return !q;};
+    else moves.push({from:i,to:j});return !q;};
   const slide=dirs=>{for(const[df,dr]of dirs){let nf=f+df,nr=r+dr;while(add(nf,nr)){nf+=df;nr+=dr;}}};
   if(t==='P'){const dir=white?-1:1,startRow=white?6:1,promoRow=white?0:7;
     if(inside(f,r+dir)&&!b[(r+dir)*8+f]){add(f,r+dir,r+dir===promoRow);
       if(r===startRow&&!b[(r+2*dir)*8+f])moves.push({from:i,to:(r+2*dir)*8+f});}
-    for(const df of[-1,1]){const nf=f+df,nr=r+dir;if(inside(nf,nr)){const q=b[nr*8+nf];
-      if(q&&(white?isB(q):isW(q)))add(nf,nr,nr===promoRow);}}
+    for(const df of[-1,1]){const nf=f+df,nr=r+dir;if(inside(nf,nr)){const j=nr*8+nf,q=b[j];
+      if(q&&(white?isB(q):isW(q)))add(nf,nr,nr===promoRow);
+      else if(ep===j)moves.push({from:i,to:j,ep:true});}}
   }else if(t==='N'){for(const[df,dr]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])add(f+df,r+dr);
   }else if(t==='K'){for(let df=-1;df<=1;df++)for(let dr=-1;dr<=1;dr++)if(df||dr)add(f+df,r+dr);
+    // castling handled in legalMoves via rights
+    if(white&&i===60){if(castleRights.includes('K')&&!b[61]&&!b[62]&&b[63]==='R')moves.push({from:i,to:62,castle:'K'});
+      if(castleRights.includes('Q')&&!b[59]&&!b[58]&&!b[57]&&b[56]==='R')moves.push({from:i,to:58,castle:'Q'});}
+    if(!white&&i===4){if(castleRights.includes('k')&&!b[5]&&!b[6]&&b[7]==='r')moves.push({from:i,to:6,castle:'k'});
+      if(castleRights.includes('q')&&!b[3]&&!b[2]&&!b[1]&&b[0]==='r')moves.push({from:i,to:2,castle:'q'});}
   }else if(t==='B')slide([[1,1],[1,-1],[-1,1],[-1,-1]]);
   else if(t==='R')slide([[1,0],[-1,0],[0,1],[0,-1]]);
   else if(t==='Q')slide([[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]]);
   return moves;
 }
-function applyMove(b,m){const nb=b.slice();nb[m.to]=m.promo||nb[m.from];nb[m.from]=null;return nb;}
+function applyMove(b,m){const nb=b.slice();nb[m.to]=m.promo||nb[m.from];nb[m.from]=null;
+  if(m.ep)nb[m.to+(isW(b[m.from])?8:-8)]=null;
+  if(m.castle==='K'){nb[61]=nb[63];nb[63]=null;}if(m.castle==='Q'){nb[59]=nb[56];nb[56]=null;}
+  if(m.castle==='k'){nb[5]=nb[7];nb[7]=null;}if(m.castle==='q'){nb[3]=nb[0];nb[0]=null;}
+  return nb;}
 function inCheck(b,white){const k=b.indexOf(white?'K':'k');if(k<0)return false;
   for(let i=0;i<64;i++){const p=b[i];if(p&&(white?isB(p):isW(p))){
-    if(pseudoMoves(b,i).some(m=>m.to===k))return true;}}return false;}
-function legalMoves(b,white){const out=[];
+    if(pseudoMoves(b,i,null).some(m=>m.to===k&&!m.castle))return true;}}return false;}
+function legalMoves(b,white,ep){
+  const out=[];
   for(let i=0;i<64;i++){const p=b[i];if(p&&(white?isW(p):isB(p))){
-    for(const m of pseudoMoves(b,i))if(!inCheck(applyMove(b,m),white))out.push(m);}}
-  return out;}
-function isMate(b){return inCheck(b,false)&&legalMoves(b,false).length===0;}
-function sanOf(b,m){const p=b[m.from],t=p.toUpperCase();let s='';
+    for(const m of pseudoMoves(b,i,ep===undefined?epSquare:ep)){
+      if(m.castle){const path=m.castle==='K'?[60,61,62]:m.castle==='Q'?[60,59,58]:m.castle==='k'?[4,5,6]:[4,3,2];
+        if(path.some(s=>{const bb=b.slice();bb[s]=white?'K':'k';if(s!==m.from)bb[m.from]=null;return inCheck(bb,white);}))continue;}
+      if(!inCheck(applyMove(b,m),white))out.push(m);}}}
+  return out;
+}
+function isMate(b,white){return inCheck(b,white)&&legalMoves(b,white,null).length===0;}
+function sanOf(b,m,white){
+  if(m.castle)return (m.castle==='K'||m.castle==='k')?'O-O':'O-O-O';
+  const p=b[m.from],t=p.toUpperCase();let s='';
   if(t==='P'){if(fileOf(m.from)!==fileOf(m.to))s+='abcdefgh'[fileOf(m.from)]+'x';s+=sqName(m.to);
     if(m.promo)s+='='+m.promo.toUpperCase();}
-  else{s+=t;const others=legalMoves(b,true).filter(x=>x.to===m.to&&x.from!==m.from&&b[x.from]===p);
+  else{s+=t;const others=legalMoves(b,white,null).filter(x=>x.to===m.to&&x.from!==m.from&&b[x.from]===p);
     if(others.length){const sameFile=others.some(x=>fileOf(x.from)===fileOf(m.from));
       s+=sameFile?rankOf(m.from):'abcdefgh'[fileOf(m.from)];}
     if(b[m.to])s+='x';s+=sqName(m.to);}
-  const nb=applyMove(b,m); if(isMate(nb))s+='#'; else if(inCheck(nb,false))s+='+';
-  return s;}
+  const nb=applyMove(b,m);
+  if(isMate(nb,!white))s+='#';else if(inCheck(nb,!white))s+='+';
+  return s;
+}
+function uciOf(m){return sqName(m.from)+sqName(m.to)+(m.promo?m.promo.toLowerCase():'');}
+// mate solver: does attacker (to move) force mate within n moves?
+function forcesMate(b,attackerWhite,n,ep){
+  for(const m of legalMoves(b,attackerWhite,ep)){
+    const nb=applyMove(b,m);
+    if(isMate(nb,!attackerWhite))return m;
+    if(n>1&&legalMoves(nb,!attackerWhite,null).length){
+      const replies=legalMoves(nb,!attackerWhite,null);
+      if(replies.every(rep=>forcesMate(applyMove(nb,rep),attackerWhite,n-1,null)))return m;
+    }
+  }
+  return null;
+}
 let audioCtx=null;
 function beep(freq,dur){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
   const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.type='sine';
   g.gain.setValueAtTime(.18,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
   o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);}catch(e){}}
-const $=id=>document.getElementById(id);
-function setMsg(text,cls){const m=$('msg');m.textContent=text;m.className=cls||'info';}
+function setMsg(t,cls){const m=$('msg');m.textContent=t;m.className=cls||'info';}
+function chapterOf(n){return CHAPTERS.find(c=>n>=c.from&&n<=c.to);}
+function solvedCount(a,b){let c=0;for(let n=a;n<=b;n++)if(store.solved[n])c++;return c;}
+function showCatalog(){
+  $('play').classList.add('hidden');$('catalog').classList.remove('hidden');
+  $('subtitle').textContent='目錄 · 已答啱 '+Object.keys(store.solved).length+' / 5334 題';
+  const el=$('catalog');el.innerHTML='';
+  let lastGroup='';
+  for(const c of CHAPTERS){
+    if(c.group&&c.group!==lastGroup){const h=document.createElement('h2');h.textContent=c.group;el.appendChild(h);lastGroup=c.group;}
+    const btn=document.createElement('button');btn.className='chap'+(c.sub?' sub':'');
+    btn.innerHTML='<span><div class="t">'+c.title+'</div><div class="r">第'+c.from+'–'+c.to+'題 · 書頁'+c.page+'</div></span><span class="p">'+(c.ready?solvedCount(c.from,c.to)+' / '+(c.to-c.from+1):'整緊')+'</span>';
+    if(c.ready)btn.onclick=()=>openProblem(c.from);else{btn.disabled=true;btn.style.opacity=.45;}
+    el.appendChild(btn);
+  }
+  window.scrollTo(0,0);
+}
+function loadData(file){
+  if(loadedFiles[file])return Promise.resolve();
+  return new Promise((res,rej)=>{const s=document.createElement('script');s.src='data/'+file;
+    s.onload=()=>{loadedFiles[file]=true;res();};s.onerror=rej;document.head.appendChild(s);});
+}
+window.registerProblems=function(list){for(const p of list)problems[p.n]=p;};
+async function openProblem(n){
+  curN=Math.max(1,Math.min(5334,n));save();
+  const ch=chapterOf(curN);
+  $('catalog').classList.add('hidden');$('play').classList.remove('hidden');
+  setMsg('載入緊…','info');
+  try{await loadData(ch.file);}catch(e){setMsg('載入失敗，請檢查網絡再試','bad');return;}
+  prob=problems[curN];
+  if(!prob){setMsg('呢題未有數據','bad');return;}
+  startProblem();
+}
+function goalText(){
+  const side=prob.side==='w'?'白先':'黑先';
+  return side+'，'+(GOAL[prob.goal]||prob.goal);
+}
+function startProblem(){
+  board=parseFEN(prob.fen);turnWhite=prob.side==='w';
+  castleRights=prob.castling||'';epSquare=prob.ep?sqIdx(prob.ep):null;
+  selected=null;hintSq=null;lastMove=null;step=0;finished=false;replaying=false;
+  $('subtitle').textContent=chapterOf(curN).title;
+  $('pno').textContent=curN;
+  const ch=chapterOf(curN);
+  $('prog').textContent='本章已答啱 '+solvedCount(ch.from,ch.to)+' / '+(ch.to-ch.from+1);
+  $('moves').textContent=prob.players?prob.players:'';
+  setMsg((store.solved[curN]?'答啱過 · ':'')+goalText()+(prob.status==='review'?'（待核對）':''),'info');
+  buildGrid();render();
+}
+function buildGrid(){
+  const ch=chapterOf(curN),grid=$('grid');grid.innerHTML='';
+  for(let n=ch.from;n<=ch.to;n++){const b=document.createElement('button');b.textContent=n;
+    if(store.solved[n])b.className='solved';if(n===curN)b.className+=' cur';
+    b.onclick=()=>{$('list').classList.remove('open');openProblem(n);window.scrollTo({top:0,behavior:'smooth'});};
+    grid.appendChild(b);}
+}
 function render(){
-  const prob=PROBLEMS[cur];
-  $('pno').textContent=prob.n;
-  const done=Object.keys(store.solved).length;
-  $('prog').textContent='已答啱 '+done+' / '+PROBLEMS.length+' 題';
   $('sound').textContent='聲音：'+(soundOn?'開':'關');
   const el=$('board');el.innerHTML='';
-  const legal=selected!==null?legalMoves(board,true).filter(m=>m.from===selected):[];
+  const legal=selected!==null?legalMoves(board,turnWhite).filter(m=>m.from===selected):[];
   const dests=new Map();legal.forEach(m=>dests.set(m.to,m));
   for(let dr=0;dr<8;dr++)for(let df=0;df<8;df++){
-    const r=flipped?7-dr:dr, f=flipped?7-df:df, i=r*8+f;
+    const r=flipped?7-dr:dr,f=flipped?7-df:df,i=r*8+f;
     const sq=document.createElement('div');
     sq.className='sq '+(((f+r)%2===0)?'light':'dark');
     if(selected===i)sq.classList.add('sel');
-    if(solvedMove&&(solvedMove.from===i||solvedMove.to===i))sq.classList.add('last');
+    if(lastMove&&(lastMove.from===i||lastMove.to===i))sq.classList.add('last');
     if(hintSq===i)sq.classList.add('hintFrom');
     const p=board[i];
     if(p){const s=document.createElement('span');s.className='pc '+(isW(p)?'w':'b');
@@ -165,63 +260,116 @@ function render(){
     sq.onclick=()=>tap(i);
     el.appendChild(sq);
   }
-  document.querySelectorAll('#grid button').forEach((b,idx)=>{
-    b.className=(store.solved[PROBLEMS[idx].n]?'solved':'')+(idx===cur?' cur':'');});
 }
-let hintSq=null;
-function load(idx){cur=(idx+PROBLEMS.length)%PROBLEMS.length;board=parseFEN(PROBLEMS[cur].fen);
-  selected=null;solvedMove=null;hintSq=null;save();
-  setMsg(store.solved[PROBLEMS[cur].n]?'呢題答啱過，可以再試一次':'白棋行，一步將死黑王','info');render();}
 function tap(i){
-  if(solvedMove)return;
-  const p=board[i];
+  if(finished||replaying)return;
   if(selected!==null){
-    const cand=legalMoves(board,true).filter(m=>m.from===selected&&m.to===i);
+    const cand=legalMoves(board,turnWhite).filter(m=>m.from===selected&&m.to===i);
     if(cand.length){
-      if(cand[0].promo){pendingPromo=cand;$('promo').classList.add('open');return;}
-      doMove(cand[0]);return;
+      if(cand[0].promo){pendingPromo=cand;buildPromo();$('promo').classList.add('open');return;}
+      playerMove(cand[0]);return;
     }
   }
-  if(p&&isW(p)){selected=(selected===i?null:i);beep(520,.05);render();}
-  else{selected=null;render();}
+  const p=board[i];
+  if(p&&(turnWhite?isW(p):isB(p))){selected=(selected===i?null:i);beep(520,.05);}
+  else selected=null;
+  render();
 }
-function doMove(m){
-  const san=sanOf(board,m);
+function remainingMate(){
+  if(prob.goal==='mate1')return 1;
+  if(prob.goal==='mate2')return step===0?2:1;
+  if(prob.goal==='mate3')return 3-Math.floor(step/2);
+  return 0;
+}
+function playerMove(m){
+  const expected=prob.solution[step];
+  const uci=uciOf(m);
   const nb=applyMove(board,m);
-  if(isMate(nb)){
-    board=nb;solvedMove=m;selected=null;hintSq=null;
-    store.solved[PROBLEMS[cur].n]=true;save();beep(880,.18);setTimeout(()=>beep(1320,.22),140);
-    setMsg('答啱！'+san+' 將死 ♚','ok');render();
-  }else{
-    beep(220,.15);
-    setMsg(inCheck(nb,false)?'將軍，但未將死，再諗下':'呢步唔係將死，再試下','bad');
-    selected=null;render();
+  const mateNow=isMate(nb,!turnWhite);
+  let accept=false;
+  if(expected&&uci===expected.uci)accept=true;
+  else if(mateNow)accept=true;
+  else if(remainingMate()>1&&forcesMate(board,turnWhite,remainingMate(),epSquare)&&
+          legalMoves(nb,!turnWhite,null).every(rep=>forcesMate(applyMove(nb,rep),turnWhite,remainingMate()-1,null)))accept=true;
+  if(!accept){
+    beep(220,.15);selected=null;
+    setMsg(inCheck(nb,!turnWhite)?'將軍，但未達成目標，再諗下':'呢步唔啱，再試下','bad');
+    render();return;
   }
+  const san=sanOf(board,m,turnWhite);
+  board=nb;lastMove=m;selected=null;hintSq=null;step++;
+  updateEpCastle(m);
+  beep(700,.1);
+  if(mateNow||(prob.solution.length&&step>=prob.solution.length)){
+    finished=true;store.solved[curN]=true;save();
+    beep(880,.18);setTimeout(()=>beep(1320,.22),140);
+    setMsg('答啱！'+san+(mateNow?' 將死 ♚':' 完成'),'ok');
+    $('prog').textContent='本章已答啱 '+solvedCount(chapterOf(curN).from,chapterOf(curN).to)+' / '+(chapterOf(curN).to-chapterOf(curN).from+1);
+    buildGrid();render();return;
+  }
+  setMsg('啱！'+san+'，對方行棋…','ok');render();
+  setTimeout(computerMove,550);
 }
-$('promoOpts').innerHTML=['Q','R','B','N'].map(p=>'<button data-p="'+p+'">'+GLYPH[p]+'</button>').join('');
+function updateEpCastle(m){
+  const p=board[m.to];
+  epSquare=null;
+  if(p&&p.toUpperCase()==='P'&&Math.abs(m.to-m.from)===16)epSquare=(m.to+m.from)/2;
+  if(p==='K')castleRights=castleRights.replace('K','').replace('Q','');
+  if(p==='k')castleRights=castleRights.replace('k','').replace('q','');
+}
+function computerMove(){
+  if(finished)return;
+  const expected=prob.solution[step];
+  let m=null;
+  if(expected)m=legalMoves(board,!turnWhite).find(x=>uciOf(x)===expected.uci);
+  if(!m){
+    // player deviated with another mating line: pick defence that delays mate longest (any legal)
+    const reps=legalMoves(board,!turnWhite);
+    m=reps.find(rep=>!forcesMate(applyMove(board,rep),turnWhite,1,null))||reps[0];
+  }
+  if(!m){finished=true;setMsg('完成','ok');render();return;}
+  const san=sanOf(board,m,!turnWhite);
+  board=applyMove(board,m);lastMove=m;step++;updateEpCastle(m);
+  beep(440,.1);
+  if(prob.solution.length&&step>=prob.solution.length&&!remainingMate()){
+    finished=true;store.solved[curN]=true;save();
+    setMsg('完成！對方 '+san,'ok');buildGrid();
+  }else setMsg('對方 '+san+'，到你行','info');
+  render();
+}
+function buildPromo(){$('promoOpts').innerHTML=['Q','R','B','N'].map(p=>'<button data-p="'+p+'">'+(turnWhite?GLYPH_W:GLYPH)[p]+'</button>').join('');
 $('promoOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{
   $('promo').classList.remove('open');
-  const m=pendingPromo.find(x=>x.promo===b.dataset.p);pendingPromo=null;if(m)doMove(m);});
-$('prev').onclick=()=>load(cur-1);
-$('next').onclick=()=>load(cur+1);
-$('retry').onclick=()=>load(cur);
+  const m=pendingPromo.find(x=>x.promo.toUpperCase()===b.dataset.p);pendingPromo=null;if(m)playerMove(m);});}
+buildPromo();
+$('prev').onclick=()=>openProblem(curN-1);
+$('next').onclick=()=>openProblem(curN+1);
+$('retry').onclick=()=>startProblem();
+$('catalogBtn').onclick=showCatalog;
 $('flip').onclick=()=>{flipped=!flipped;save();render();};
 $('sound').onclick=()=>{soundOn=!soundOn;save();render();if(soundOn)beep(660,.08);};
 $('listBtn').onclick=()=>$('list').classList.toggle('open');
-$('hint').onclick=()=>{if(solvedMove)return;const u=PROBLEMS[cur].uci;
-  hintSq=(8-(+u[1]))*8+'abcdefgh'.indexOf(u[0]);selected=null;
-  setMsg('提示：郁'+NAME[board[hintSq].toUpperCase()]+'（'+u.slice(0,2)+'）','info');render();};
-$('answer').onclick=()=>{if(solvedMove)return;const u=PROBLEMS[cur].uci;
-  const from=(8-(+u[1]))*8+'abcdefgh'.indexOf(u[0]);
-  const to=(8-(+u[3]))*8+'abcdefgh'.indexOf(u[2]);
-  const m=legalMoves(board,true).find(x=>x.from===from&&x.to===to&&(!u[4]||x.promo===u[4].toUpperCase()));
-  if(m){const san=sanOf(board,m);board=applyMove(board,m);solvedMove=m;selected=null;hintSq=null;
-    beep(660,.12);setMsg('解答：'+san,'info');render();}};
-const grid=$('grid');
-PROBLEMS.forEach((p,idx)=>{const b=document.createElement('button');b.textContent=p.n;
-  b.onclick=()=>{load(idx);$('list').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});};
-  grid.appendChild(b);});
-load(cur);
+$('hint').onclick=()=>{
+  if(finished||replaying)return;
+  const expected=prob.solution[step];if(!expected)return;
+  hintSq=sqIdx(expected.uci.slice(0,2));selected=null;
+  setMsg('提示：郁'+NAME[board[hintSq].toUpperCase()]+'（'+expected.uci.slice(0,2)+'）','info');render();};
+$('answer').onclick=async()=>{
+  if(replaying)return;
+  startProblem();replaying=true;
+  const sans=[];
+  for(let s=0;s<prob.solution.length;s++){
+    await new Promise(r=>setTimeout(r,s===0?250:700));
+    const white=s%2===0?turnWhite:!turnWhite;
+    const m=legalMoves(board,white).find(x=>uciOf(x)===prob.solution[s].uci);
+    if(!m)break;
+    sans.push(sanOf(board,m,white));
+    board=applyMove(board,m);lastMove=m;updateEpCastle(m);beep(white?700:440,.1);
+    setMsg('解答：'+sans.join(' '),'info');render();
+  }
+  replaying=false;finished=true;
+};
+showCatalog();
 </script>
 </body>
 </html>

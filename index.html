@@ -224,6 +224,7 @@ function startProblem(){
   board=parseFEN(prob.fen);turnWhite=prob.side==='w';
   castleRights=prob.castling||'';epSquare=prob.ep?sqIdx(prob.ep):null;
   selected=null;hintSq=null;lastMove=null;step=0;finished=false;replaying=false;
+  if(typeof resetAnswerBtn==='function')resetAnswerBtn();
   $('subtitle').textContent=chapterOf(curN).title;
   $('pno').textContent=curN;
   const ch=chapterOf(curN);
@@ -354,20 +355,22 @@ $('hint').onclick=()=>{
   const expected=prob.solution[step];if(!expected)return;
   hintSq=sqIdx(expected.uci.slice(0,2));selected=null;
   setMsg('提示：郁'+NAME[board[hintSq].toUpperCase()]+'（'+expected.uci.slice(0,2)+'）','info');render();};
-$('answer').onclick=async()=>{
+let solStep=-1;
+function resetAnswerBtn(){solStep=-1;$('answer').textContent='睇解答';}
+$('answer').onclick=()=>{
   if(replaying)return;
-  startProblem();replaying=true;
-  const sans=[];
-  for(let s=0;s<prob.solution.length;s++){
-    await new Promise(r=>setTimeout(r,s===0?250:700));
-    const white=s%2===0?turnWhite:!turnWhite;
-    const m=legalMoves(board,white).find(x=>uciOf(x)===prob.solution[s].uci);
-    if(!m)break;
-    sans.push(sanOf(board,m,white));
-    board=applyMove(board,m);lastMove=m;updateEpCastle(m);beep(white?700:440,.1);
-    setMsg('解答：'+sans.join(' '),'info');render();
-  }
-  replaying=false;finished=true;
+  if(solStep<0){startProblem();solStep=0;}
+  if(solStep>=prob.solution.length){resetAnswerBtn();startProblem();return;}
+  const s=solStep;
+  const white=s%2===0?turnWhite:!turnWhite;
+  const m=legalMoves(board,white).find(x=>uciOf(x)===prob.solution[s].uci);
+  if(!m){setMsg('呢題待核對，解答去到呢步為止','info');resetAnswerBtn();return;}
+  const san=sanOf(board,m,white);
+  board=applyMove(board,m);lastMove=m;updateEpCastle(m);beep(white?700:440,.1);
+  solStep++;
+  if(solStep>=prob.solution.length){setMsg('解答完：第'+solStep+'步 '+san,'ok');finished=true;$('answer').textContent='睇解答';solStep=-1;}
+  else{setMsg('解答第'+solStep+'步：'+san+'（撳「下一步」繼續）','info');$('answer').textContent='下一步';}
+  render();
 };
 showCatalog();
 </script>

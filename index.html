@@ -75,7 +75,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 22px}
 <button id="prev">◀ 上一題</button>
 <button id="next" class="primary">下一題 ▶</button>
 <button id="hint">提示</button>
-<button id="answer">睇解答</button>
+<button id="answer">下一步</button>
+<button id="restart">重來</button>
 <button id="retry">重試</button>
 </div>
 <div class="btns">
@@ -356,20 +357,21 @@ $('hint').onclick=()=>{
   hintSq=sqIdx(expected.uci.slice(0,2));selected=null;
   setMsg('提示：郁'+NAME[board[hintSq].toUpperCase()]+'（'+expected.uci.slice(0,2)+'）','info');render();};
 let solStep=-1;
-function resetAnswerBtn(){solStep=-1;$('answer').textContent='睇解答';}
+function resetAnswerBtn(){solStep=-1;$('answer').textContent='下一步';}
+$('restart').onclick=()=>{startProblem();setMsg('重來：撳「下一步」睇解答第一步','info');render();};
 $('answer').onclick=()=>{
   if(replaying)return;
+  if(solStep>=prob.solution.length)return;
   if(solStep<0){startProblem();solStep=0;}
-  if(solStep>=prob.solution.length){resetAnswerBtn();startProblem();return;}
   const s=solStep;
   const white=s%2===0?turnWhite:!turnWhite;
   const m=legalMoves(board,white).find(x=>uciOf(x)===prob.solution[s].uci);
-  if(!m){setMsg('呢題待核對，解答去到呢步為止','info');resetAnswerBtn();return;}
+  if(!m){setMsg('呢題待核對，解答去到呢步為止','info');solStep=prob.solution.length;return;}
   const san=sanOf(board,m,white);
   board=applyMove(board,m);lastMove=m;updateEpCastle(m);beep(white?700:440,.1);
   solStep++;
-  if(solStep>=prob.solution.length){setMsg('解答完：第'+solStep+'步 '+san,'ok');finished=true;$('answer').textContent='睇解答';solStep=-1;}
-  else{setMsg('解答第'+solStep+'步：'+san+'（撳「下一步」繼續）','info');$('answer').textContent='下一步';}
+  if(solStep>=prob.solution.length){setMsg('解答完：第'+solStep+'步 '+san,'ok');finished=true;}
+  else setMsg('解答第'+solStep+'步：'+san+'（撳「下一步」繼續）','info');
   render();
 };
 showCatalog();
